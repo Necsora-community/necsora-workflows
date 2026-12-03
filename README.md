@@ -1,0 +1,51 @@
+# workflows
+
+Reusable GitHub Actions workflows shared by [Necsora](https://necsora.com) repositories. A fix here reaches every component at once, without touching their repositories.
+
+## `python-component.yaml`
+
+CI for Python components generated from [`component-template`](https://github.com/necsora/component-template). It runs four parallel jobs:
+
+| Job | What it checks |
+|---|---|
+| `lint` | `ruff check` and `ruff format --check` |
+| `test` | `pytest` (no external services needed) |
+| `manifest` | `component.yaml` against the [conventions](https://github.com/necsora/conventions) schema and rules, including referenced files |
+| `docker` | The image builds (not pushed) |
+
+### Usage
+
+```yaml
+# .github/workflows/ci.yaml in the component repository
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  component:
+    uses: necsora/workflows/.github/workflows/python-component.yaml@v0
+    with:
+      python-version: "3.12"
+```
+
+### Inputs
+
+| Input | Default | Description |
+|---|---|---|
+| `python-version` | `3.12` | Python version for lint and tests |
+| `conventions-ref` | `main` | Git ref of `necsora/conventions` used for manifest validation |
+| `docker-build` | `true` | Build the Docker image |
+
+## Versioning
+
+Releases are tagged `v0.1.0`, `v0.2.0`, … and the moving major tag (`v0`) always points to the latest compatible release. Components reference `@v0`, so they receive fixes automatically; breaking changes go to `v1`.
+
+```bash
+git tag v0.2.0 && git tag -f v0 && git push origin v0.2.0 && git push -f origin v0
+```
+
+## License
+
+[GNU AGPL-3.0](LICENSE), with the attribution requirement in [`NOTICE`](NOTICE).
