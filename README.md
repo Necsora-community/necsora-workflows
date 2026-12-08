@@ -4,13 +4,13 @@ Reusable GitHub Actions workflows shared by [Necsora](https://necsora.com) repos
 
 ## `python-component.yaml`
 
-CI for Python components generated from [`component-template`](https://github.com/necsora/component-template). It runs four parallel jobs:
+CI for Python components generated from [`component-template`](https://github.com/necsora-community/component-template). It runs four parallel jobs:
 
 | Job | What it checks |
 |---|---|
 | `lint` | `ruff check` and `ruff format --check` |
 | `test` | `pytest` (no external services needed) |
-| `manifest` | `component.yaml` against the [conventions](https://github.com/necsora/conventions) schema and rules, including referenced files |
+| `manifest` | `component.yaml` against the [conventions](https://github.com/necsora-community/conventions) schema and rules, including referenced files |
 | `docker` | The image builds (not pushed) |
 
 ### Usage
@@ -25,7 +25,7 @@ on:
 
 jobs:
   component:
-    uses: necsora/workflows/.github/workflows/python-component.yaml@v0
+    uses: necsora-community/necsora-workflows/.github/workflows/python-component.yaml@v0
     with:
       python-version: "3.12"
 ```
@@ -35,7 +35,7 @@ jobs:
 | Input | Default | Description |
 |---|---|---|
 | `python-version` | `3.12` | Python version for lint and tests |
-| `conventions-ref` | `main` | Git ref of `necsora/conventions` used for manifest validation |
+| `conventions-ref` | `main` | Git ref of `necsora-community/conventions` used for manifest validation |
 | `docker-build` | `true` | Build the Docker image |
 
 ## Versioning
