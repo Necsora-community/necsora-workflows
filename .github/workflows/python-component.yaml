@@ -7,6 +7,8 @@
 #       uses: necsora-community/necsora-workflows/.github/workflows/python-component.yaml@v0
 #       with:
 #         python-version: "3.12"
+#         working-directory: backend            # optional, default "."
+#         dockerfile: backend/Dockerfile        # optional, default "Dockerfile"
 
 name: python-component
 
@@ -25,6 +27,14 @@ on:
         description: Build the Docker image to check that it builds
         type: boolean
         default: true
+      working-directory:
+        description: Directory holding pyproject.toml, the tests and the lint targets (e.g. backend)
+        type: string
+        default: .
+      dockerfile:
+        description: Path of the Dockerfile, relative to the repository root (the build context)
+        type: string
+        default: Dockerfile
 
 permissions:
   contents: read
@@ -32,6 +42,9 @@ permissions:
 jobs:
   lint:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ${{ inputs.working-directory }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -43,12 +56,16 @@ jobs:
 
   test:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ${{ inputs.working-directory }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
           python-version: ${{ inputs.python-version }}
           cache: pip
+          cache-dependency-path: ${{ inputs.working-directory }}/pyproject.toml
       - run: pip install -e ".[dev]"
       - run: pytest -q
 
@@ -77,6 +94,7 @@ jobs:
       - uses: docker/build-push-action@v7
         with:
           context: .
+          file: ${{ inputs.dockerfile }}
           push: false
           build-args: GIT_COMMIT=${{ github.sha }}
           cache-from: type=gha
