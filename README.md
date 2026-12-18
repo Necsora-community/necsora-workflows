@@ -38,6 +38,40 @@ jobs:
 | `conventions-ref` | `main` | Git ref of `necsora-community/necsora-conventions` used for manifest validation |
 | `docker-build` | `true` | Build the Docker image |
 
+## `report-deployment.yaml`
+
+Tells the [Necsora catalog](https://github.com/necsora-community/necsora-catalog) where a component runs, so that people and agents can ask "where does identity run, in test or in production?". Call it after your deploy job succeeded.
+
+```yaml
+# .github/workflows/deploy.yaml in the component repository
+jobs:
+  deploy:
+    # ... your deployment ...
+  report:
+    needs: deploy
+    uses: necsora-community/necsora-workflows/.github/workflows/report-deployment.yaml@v0
+    with:
+      catalog-url: https://catalog.example.org
+      environment: production              # test | production
+      url: https://identity.example.org    # optional
+    secrets:
+      oidc-client-id: ${{ secrets.CATALOG_CLIENT_ID }}
+      oidc-client-secret: ${{ secrets.CATALOG_CLIENT_SECRET }}
+```
+
+The component name and version are read from `component.yaml`. The catalog stores the latest report per component and environment, and accepts only versions it has indexed: release (tag) first, then deploy and report.
+
+| Input | Default | Description |
+|---|---|---|
+| `catalog-url` | required | Base URL of the catalog |
+| `environment` | required | `test` or `production` |
+| `action` | `report` | `report` records the deployment, `remove` records that the component no longer runs there |
+| `component`, `version` | from `component.yaml` | Override the name or version to report |
+| `url` | none | Where the deployed component is reachable |
+| `oidc-token-url` | none | Token endpoint, used with the `oidc-*` secrets |
+
+Authentication, one of: the secret `catalog-token` (a bearer token with scope `catalog:report`), or `oidc-token-url` with the secrets `oidc-client-id` and `oidc-client-secret` (client credentials grant, scope `catalog:report`). Prefer client credentials: bearer tokens expire.
+
 ## Versioning
 
 Releases are tagged `v0.1.0`, `v0.2.0`, … and the moving major tag (`v0`) always points to the latest compatible release. Components reference `@v0`, so they receive fixes automatically; breaking changes go to `v1`.
