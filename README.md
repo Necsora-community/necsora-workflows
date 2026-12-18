@@ -70,7 +70,14 @@ The component name and version are read from `component.yaml`. The catalog store
 | `url` | none | Where the deployed component is reachable |
 | `oidc-token-url` | none | Token endpoint, used with the `oidc-*` secrets |
 
-Authentication, one of: the secret `catalog-token` (a bearer token with scope `catalog:report`), or `oidc-token-url` with the secrets `oidc-client-id` and `oidc-client-secret` (client credentials grant, scope `catalog:report`). Prefer client credentials: bearer tokens expire.
+Authentication, one of:
+- `catalog-token`: the **report key** of the catalog. Generate it with `openssl rand -hex 32`, configure its SHA-256 on the catalog (`CATALOG_REPORT_KEY_SHA256`) and store the key as a secret of the repository or of the organization. It opens only the deployment endpoints. This is the simplest setup and the one to start with.
+- `oidc-token-url` with the secrets `oidc-client-id` and `oidc-client-secret`: client credentials grant, for an identity provider that issues tokens with scope `catalog:report`.
+
+```yaml
+    secrets:
+      catalog-token: ${{ secrets.CATALOG_REPORT_KEY }}
+```
 
 ## Versioning
 

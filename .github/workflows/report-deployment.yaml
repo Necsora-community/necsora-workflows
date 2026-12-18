@@ -13,8 +13,7 @@
 #         environment: production                 # test | production
 #         url: https://identity.example.org       # optional: where the component is reachable
 #       secrets:
-#         oidc-client-id: ${{ secrets.CATALOG_CLIENT_ID }}
-#         oidc-client-secret: ${{ secrets.CATALOG_CLIENT_SECRET }}
+#         catalog-token: ${{ secrets.CATALOG_REPORT_KEY }}
 #
 # The component name and version come from component.yaml unless given as inputs.
 # Authentication: either `catalog-token` (a bearer token with scope catalog:report) or the
