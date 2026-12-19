@@ -16,8 +16,8 @@
 #         catalog-token: ${{ secrets.CATALOG_REPORT_KEY }}
 #
 # The component name and version come from component.yaml unless given as inputs.
-# Authentication: either `catalog-token` (a bearer token with scope catalog:report) or the
-# `oidc-*` secrets with `oidc-token-url` (client credentials grant, scope catalog:report).
+# Authentication: either `catalog-token` (a bearer token with scope necsora-catalog:report) or the
+# `oidc-*` secrets with `oidc-token-url` (client credentials grant, scope necsora-catalog:report).
 
 name: report-deployment
 
@@ -54,10 +54,10 @@ on:
         default: ""
     secrets:
       catalog-token:
-        description: Bearer token with scope catalog:report
+        description: Bearer token with scope necsora-catalog:report
         required: false
       oidc-client-id:
-        description: Client id with scope catalog:report (client credentials)
+        description: Client id with scope necsora-catalog:report (client credentials)
         required: false
       oidc-client-secret:
         description: Client secret (client credentials)
@@ -112,7 +112,7 @@ jobs:
               --data-urlencode grant_type=client_credentials \
               --data-urlencode "client_id=$OIDC_CLIENT_ID" \
               --data-urlencode "client_secret=$OIDC_CLIENT_SECRET" \
-              --data-urlencode scope=catalog:report | jq -er .access_token)
+              --data-urlencode scope=necsora-catalog:report | jq -er .access_token)
           fi
           echo "::add-mask::$CATALOG_TOKEN"
 
